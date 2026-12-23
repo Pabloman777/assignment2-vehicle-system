@@ -1,17 +1,16 @@
 # Assignment 2: Vehicle Management System
 
-Object-Oriented Programming: Inheritance and Abstraction (Java)
+A small Java project about inheritance and abstraction.
 
 ## A. Project Overview
 
-The Vehicle Management System models a small fleet of vehicles (cars, motorcycles, trucks) and the drivers assigned to them. Each vehicle can start its engine, stop it and print its information, and each vehicle knows which driver is assigned to it.
+This program keeps track of a few vehicles (a car, a motorcycle, a truck and an electric car) and the drivers who drive them. Every vehicle can start its engine, stop it, and print its info.
 
-How the OOP concepts are used:
+How I used the main ideas:
 
-- **Abstraction:** `Vehicle` is an `abstract` class. It cannot be instantiated and it declares the abstract methods `startEngine()` and `stopEngine()`, which every concrete vehicle must implement. It also provides the concrete method `displayInfo()`, shared by all subclasses.
-- **Inheritance:** `Car`, `Motorcycle` and `Truck` extend `Vehicle` and inherit `brand`, `year`, `displayInfo()` and the driver handling. `ElectricCar` extends `Car`, giving a multi-level hierarchy.
-- **Composition / Aggregation:** every `Vehicle` *has a* `Driver` (a field of type `Driver`). One `Driver` object can be assigned to several vehicles: in `Main`, Aidar drives both the car and the motorcycle. The driver exists independently of the vehicles, which is aggregation.
-- **Polymorphism:** all vehicles are stored in one `Vehicle[]` array, and a single loop calls `startEngine()`, `displayInfo()` and `stopEngine()`. Java runs each object's own overridden version.
+- **Abstraction:** `Vehicle` is an abstract class. You can't make a plain `Vehicle`, only a Car, Motorcycle, etc. It says every vehicle must have `startEngine()` and `stopEngine()`, but each vehicle writes its own version.
+- **Inheritance:** `Car`, `Motorcycle` and `Truck` extend `Vehicle`, so they get `brand`, `year` and `displayInfo()` for free.
+- **Composition / aggregation:** every vehicle has a `Driver`. One driver can have many vehicles (in `Main`, Aidar drives both the car and the motorcycle).
 
 ## B. Class Hierarchy
 
@@ -20,80 +19,57 @@ How the OOP concepts are used:
 ```
 Vehicle (abstract)
 ├── Car
-│   └── ElectricCar   (bonus: multi-level / indirect inheritance)
+│   └── ElectricCar   (bonus, multi-level)
 ├── Motorcycle
 └── Truck
-
-Vehicle ◇── Driver    (each vehicle has a driver; one driver can drive many vehicles)
 ```
 
-| Class | Role | Own fields |
-|---|---|---|
-| `Vehicle` | Abstract superclass | `brand`, `year`, `driver` |
-| `Car` | Direct subclass of `Vehicle` | `doors`, `fuelType` |
-| `Motorcycle` | Direct subclass of `Vehicle` | `hasSidecar` |
-| `Truck` | Direct subclass of `Vehicle` | `capacity`, `numAxles` |
-| `ElectricCar` | Subclass of `Car`, indirect subclass of `Vehicle` | `batteryKwh` |
-| `Driver` | Associated class | `name`, `licenseNumber` |
+- **Vehicle** is the superclass. It has `brand`, `year`, the abstract `startEngine()` / `stopEngine()`, and a normal `displayInfo()`.
+- **Car** adds `doors` and `fuelType`. **Motorcycle** adds `hasSidecar`. **Truck** adds `capacity` and `numAxles`.
+- **ElectricCar** extends `Car`, so it is an indirect subclass of `Vehicle`.
+- Every constructor starts with `super(...)` to pass `brand` and `year` up to `Vehicle`.
+- **Driver** is a separate class with `name`, `licenseNumber` and `displayDriverInfo()`.
 
-**Direct vs indirect inheritance:** `Car`, `Motorcycle` and `Truck` inherit *directly* from `Vehicle`. `ElectricCar` inherits *indirectly* from `Vehicle` through `Car`.
+**Overridden methods:** each subclass overrides `startEngine()` and `stopEngine()` with its own message (the truck warms up a diesel engine, the motorcycle gets kick-started, and so on). They also override `displayInfo()` to add their own details after calling `super.displayInfo()`.
 
-**Constructor chaining:** every subclass constructor calls `super(brand, year)` as its first statement. `ElectricCar` calls `super(brand, year, doors, "Electric")`, which runs `Car`'s constructor, which in turn calls `Vehicle`'s constructor.
+**Access modifiers:**
+- `protected`: `brand` and `year` in `Vehicle`, so the subclasses can use them directly.
+- `private`: all the other fields, with getters where needed.
+- default (no modifier): `hasDriver()` in `Vehicle`, only usable inside the package.
+- `public`: constructors and the main methods.
 
-**Overridden methods:**
+If a vehicle has no driver, `displayDriverInfo()` just prints "No driver assigned" instead of crashing.
 
-| Method | Car | Motorcycle | Truck | ElectricCar |
-|---|---|---|---|---|
-| `startEngine()` | "turning the key, Gasoline engine starts" | "kick-start, engine roars" | "diesel engine warming up" | "silent start, battery 75 kWh" |
-| `stopEngine()` | "engine stopped" | "engine stopped" | "air brakes set, engine stopped" | "motor off" |
-| `displayInfo()` | calls `super.displayInfo()`, then adds doors and fuel | adds sidecar | adds capacity and axles | inherited from `Car` |
+## C. How to Compile and Run
 
-**Access modifiers used:**
-
-- `protected` for `brand` and `year` in `Vehicle`: subclasses use them directly, for example in their `startEngine()` messages, while unrelated outside classes cannot.
-- `private` for every subclass field (`doors`, `fuelType`, `hasSidecar`, ...) and for `Driver`'s fields, with public getters (encapsulation). `Vehicle.driver` is also `private` and is accessed through `setDriver()` and `getDriver()`.
-- **default (no modifier)** for `Vehicle.hasDriver()`: only classes in the same package can call it (`Main`, `VehicleTest`).
-- `public` for constructors and the methods that make up the API (`startEngine`, `displayInfo`, ...).
-
-**Null safety:** `Vehicle.displayDriverInfo()` checks `hasDriver()` first. A vehicle with no driver (the Tesla in `Main`) prints "No driver assigned" instead of throwing a `NullPointerException`.
-
-## C. Instructions to Compile and Run
-
-Requires JDK 8 or newer.
-
-```bash
+```
 cd src
 javac *.java
 java Main
 ```
 
-Run the self-check tests:
+To run the tests:
 
-```bash
+```
 java VehicleTest
 ```
 
 ## D. Screenshots
 
-Program output (`java Main`):
+Output of `java Main`:
 
 ![Program output](docs/screenshots/output.png)
 
-Test output (`java VehicleTest`):
+Output of `java VehicleTest`:
 
 ![Test output](docs/screenshots/tests.png)
 
 ## E. Testing
 
-`VehicleTest.java` checks the testing requirements without any external library:
-
-- each subclass on its own (fields set correctly);
-- constructor chaining (`brand` and `year` are set through `super`, and `ElectricCar` chains through `Car`);
-- Driver–Vehicle relationships (one driver shared by two vehicles, and a vehicle with no driver handled safely);
-- the `Vehicle[]` array holds different types, and the loop calls run without errors.
+`VehicleTest.java` checks that each subclass sets its fields, that `super` passes brand and year up, that one driver can be shared by two vehicles, that a vehicle with no driver doesn't crash, and that the `Vehicle[]` array works in a loop.
 
 ## F. Reflection
 
-Inheritance made the design much simpler. The common parts of every vehicle (brand, year, the driver reference, `displayInfo()` and the null-safe `displayDriverInfo()`) are written once in `Vehicle` and reused by every subclass. Adding a new vehicle type only means writing what is different about it. `ElectricCar` needed just one new field and two methods, because everything else came from `Car` and `Vehicle`. Making `Vehicle` abstract also guarantees that nobody creates a "generic" vehicle, and that the compiler forces every subclass to implement `startEngine()` and `stopEngine()`.
+Inheritance made things a lot easier. I wrote `brand`, `year` and `displayInfo()` once in `Vehicle` and every subclass just reuses them. When I added `ElectricCar` I only needed one new field and two methods, since the rest came from `Car`. Making `Vehicle` abstract also means Java forces me to write `startEngine()` and `stopEngine()` in every subclass, so I can't forget.
 
-Method overriding is what lets one loop over a `Vehicle[]` array produce different behaviour for each object: a car starts with a key, a motorcycle with a kick-start and a truck warms up its diesel engine, although the loop only calls `v.startEngine()`. Overriding `displayInfo()` with a call to `super.displayInfo()` let each subclass extend the shared output instead of copying it. The main challenge with access modifiers was choosing between `protected` and `private`. `protected` fields are convenient for subclasses, but in Java they are also visible to every class in the same package, so they are less encapsulated than they look. For that reason only `brand` and `year` are `protected`, and everything else is `private` with getters. Default (package-private) access was confusing at first, because it has no keyword: `hasDriver()` works from `Main` and `VehicleTest` only because all classes share the same default package, and it would stop compiling if those classes were moved to another package.
+Overriding is what makes the loop work. I loop over one `Vehicle[]` array and call `v.startEngine()`, but each vehicle prints its own message. The hardest part was `protected` vs `private`. `protected` is handy for subclasses, but other classes in the same package can see it too, so I only used it for `brand` and `year`. The default access (no keyword) confused me at first because there is nothing to write, but it only works because all my classes are in the same package.
